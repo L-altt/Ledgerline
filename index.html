@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ledgerline Freight Desk: import quotes in 24 hours</title>
+<meta name="description" content="Tell us what you are importing. Get a sea or air freight quote on WhatsApp.">
+<style>
+:root{
+  --bg:#f3f5f2;--surface:#fff;--ink:#0d2536;--muted:#4d6270;--line:#cfd9d6;--teal:#17797a;--buoy:#e9a800;--buoy-ink:#2b2000;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1a26;--surface:#102636;--ink:#e8f0ee;--muted:#9fb4bd;--line:#244255;--teal:#4cc3c0;--buoy:#f2b705;--buoy-ink:#1d1500;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+.w{max-width:760px;margin:0 auto;padding:0 20px}
+.logo{font:700 20px var(--serif);padding:20px 0}
+h1{font:700 clamp(2rem,7vw,3.4rem)/1.08 var(--serif);margin:.3em 0;letter-spacing:-.02em}
+h2{font:700 1.6rem var(--serif);margin:0 0 .5em}
+p{margin:.6em 0;max-width:60ch}.lede{color:var(--muted);font-size:1.1rem}
+section{padding:40px 0;border-top:1px solid var(--line)}
+form{background:var(--surface);border:2px solid var(--ink);border-radius:6px;padding:22px;margin-top:20px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px;font:16px var(--sans);border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+button,.btn{display:block;width:100%;margin-top:22px;background:var(--buoy);color:var(--buoy-ink);font:700 17px var(--sans);padding:16px;border:0;border-radius:4px;text-align:center;text-decoration:none;cursor:pointer}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.err{color:#b3401f;font-weight:600;min-height:1.4em;margin:10px 0 0}
+ol{padding-left:20px;max-width:60ch}li{margin:.5em 0}
+.small{font-size:14px;color:var(--muted)}
+footer{padding:28px 0 48px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="logo">Ledgerline Freight Desk</div>
+
+<h1>Importing from abroad? Get a freight quote today.</h1>
+<p class="lede">Tell us what you are shipping and where from. We reply on WhatsApp with a sea or air freight quote, and handle booking and clearing with a licensed forwarder.</p>
+
+<form id="q" novalidate>
+  <label for="name">Your name</label>
+  <input id="name" autocomplete="name" required>
+  <div class="two">
+    <div><label for="from">Shipping from</label>
+      <select id="from"><option>China</option><option>Dubai (UAE)</option><option>United Kingdom</option><option>United States</option><option>Turkey</option><option>Other</option></select></div>
+    <div><label for="mode">Transport</label>
+      <select id="mode"><option>Sea freight (cheaper, slower)</option><option>Air freight (faster)</option><option>Not sure</option></select></div>
+  </div>
+  <label for="goods">What are you importing?</label>
+  <input id="goods" placeholder="e.g. 200 phone cases, 3 tonnes of fabric" required>
+  <div class="two">
+    <div><label for="size">Approx. weight or size</label><input id="size" placeholder="e.g. 500 kg or 4 CBM"></div>
+    <div><label for="when">When do you need it?</label><input id="when" placeholder="e.g. within 6 weeks"></div>
+  </div>
+  <button type="submit">Get my quote on WhatsApp</button>
+  <p class="err" id="err" role="alert"></p>
+</form>
+
+<section>
+  <h2>How it works</h2>
+  <ol>
+    <li>Fill in the form. It takes under a minute.</li>
+    <li>WhatsApp opens with your request already written. Tap send.</li>
+    <li>You get a quote with price, transit time and what documents are needed.</li>
+    <li>You approve, pay, and we track the cargo until it reaches you.</li>
+  </ol>
+  <a class="btn alt" id="pay" href="#" rel="noopener">Pay a booking deposit</a>
+  <p class="small">Use the deposit button only after you have agreed a quote.</p>
+</section>
+
+<footer class="small">Quotes are estimates until confirmed by the forwarder. Final cost depends on cargo, duty and port charges.</footer>
+</div>
+
+<script>
+// ===== EDIT THESE TWO LINES =====
+var WHATSAPP = "233000000000";            // your number, country code first, digits only (Ghana: 233...)
+var PAYMENT_LINK = "";                    // paste a Paystack, Flutterwave or Stripe payment link here
+// ================================
+var pay=document.getElementById('pay');
+if(PAYMENT_LINK){pay.href=PAYMENT_LINK}else{pay.style.display='none'}
+document.getElementById('q').addEventListener('submit',function(e){
+  e.preventDefault();
+  var g=function(id){return document.getElementById(id).value.trim()};
+  var err=document.getElementById('err');
+  if(!g('name')||!g('goods')){err.textContent='Please enter your name and what you are importing.';return}
+  err.textContent='';
+  var t="Hello, I would like a freight quote.\n"+
+    "Name: "+g('name')+"\nFrom: "+g('from')+"\nTransport: "+g('mode')+
+    "\nGoods: "+g('goods')+"\nSize/weight: "+(g('size')||"not sure")+"\nNeeded by: "+(g('when')||"flexible");
+  window.location.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(t);
+});
+</script>
+</body>
+</html>
