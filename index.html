@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ledgerline: import freight estimator, landed cost and shipment tracker</title>
+<meta name="description" content="Estimate sea and air freight, work out landed cost and margin, and track your imports. Quotes confirmed on WhatsApp.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body><div class="w">
+<div class="logo">Ledgerline</div>
+<h1>Know your import cost before you ship.</h1>
+<p class="lede">Estimate freight, work out landed cost and profit, and keep track of your shipments. When the numbers work, confirm the quote on WhatsApp.</p>
+
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" data-t="fr" aria-selected="true">Freight estimate</button>
+<button role="tab" data-t="lc" aria-selected="false">Landed cost</button>
+<button role="tab" data-t="sq" aria-selected="false">Saved quotes</button>
+<button role="tab" data-t="tr" aria-selected="false">Track</button>
+<button role="tab" data-t="py" aria-selected="false">Pay deposit</button>
+</div>
+
+<!-- FREIGHT -->
+<div id="fr" class="card">
+<div class="g2"><div><label for="o">Shipping from</label><select id="o"></select></div>
+<div><label for="m">Transport</label><select id="m"><option value="sea">Sea freight (LCL)</option><option value="air">Air freight</option></select></div></div>
+<label for="desc">Goods</label><input id="desc" placeholder="e.g. women's handbags">
+<div class="g3"><div><label for="ct">Cartons</label><input id="ct" type="number" min="1" value="10" inputmode="numeric"></div>
+<div><label for="kg">Kg per carton</label><input id="kg" type="number" min="0.1" step="0.1" value="20" inputmode="decimal"></div>
+<div><label for="u">Units total</label><input id="u" type="number" min="1" value="500" inputmode="numeric"></div></div>
+<div class="g3"><div><label for="L">Length cm</label><input id="L" type="number" min="1" value="60" inputmode="decimal"></div>
+<div><label for="Wd">Width cm</label><input id="Wd" type="number" min="1" value="40" inputmode="decimal"></div>
+<div><label for="H">Height cm</label><input id="H" type="number" min="1" value="40" inputmode="decimal"></div></div>
+<button class="btn" id="calc">Calculate estimate</button>
+<div id="fres" hidden aria-live="polite"></div>
+<div class="warn">Rates are placeholder planning figures in US dollars, not live carrier prices. A forwarder confirms the real quote.</div>
+</div>
+
+<!-- LANDED -->
+<div id="lc" class="card" hidden>
+<div class="g2"><div><label for="gv">Goods value (USD)</label><input id="gv" type="number" min="0" value="3000" inputmode="decimal"></div>
+<div><label for="fv">Freight (USD)</label><input id="fv" type="number" min="0" value="0" inputmode="decimal"></div></div>
+<div class="g3"><div><label for="ins">Insurance % of goods</label><input id="ins" type="number" step="0.1" value="1" inputmode="decimal"></div>
+<div><label for="du">Import duty %</label><input id="du" type="number" step="0.1" value="20" inputmode="decimal"></div>
+<div><label for="lv">Other levies %</label><input id="lv" type="number" step="0.1" value="2" inputmode="decimal"></div></div>
+<div class="g3"><div><label for="vat">VAT %</label><input id="vat" type="number" step="0.1" value="15" inputmode="decimal"></div>
+<div><label for="cl">Clearing and local (USD)</label><input id="cl" type="number" min="0" value="150" inputmode="decimal"></div>
+<div><label for="un">Units</label><input id="un" type="number" min="1" value="500" inputmode="numeric"></div></div>
+<label for="sp">Selling price per unit (USD, optional)</label><input id="sp" type="number" min="0" step="0.01" placeholder="to see your margin" inputmode="decimal">
+<div id="lres" aria-live="polite"></div>
+<div class="warn">Duty, levy and VAT rates depend on the HS code of your goods and change over time. The defaults are placeholders. Confirm with your clearing agent or the Ghana Revenue Authority before you commit.</div>
+</div>
+
+<!-- QUOTES -->
+<div id="sq" class="card" hidden><div id="ql"></div></div>
+
+<!-- TRACK -->
+<div id="tr" class="card" hidden>
+<label for="tref">Tracking reference</label><input id="tref" placeholder="e.g. LL-1042" autocomplete="off">
+<button class="btn" id="tgo">Track shipment</button>
+<div id="tres" aria-live="polite"></div>
+</div>
+<!-- PAY -->
+<div id="py" class="card" hidden>
+<p class="sm">Pay a booking deposit by card or mobile money after you have agreed a quote.</p>
+<div class="g2"><div><label for="pe">Your email</label><input id="pe" type="email" autocomplete="email"></div>
+<div><label for="pa">Amount (GHS)</label><input id="pa" type="number" min="1" inputmode="decimal"></div></div>
+<button class="btn" id="pgo">Pay with Paystack</button>
+<p id="pmsg" class="sm" aria-live="polite"></p>
+</div>
+<h2>Order through us</h2>
+<p class="sm">Happy with an estimate? Tap Send on WhatsApp in the Freight estimate tab and we will reply with a confirmed price, transit time and documents list.</p>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://js.paystack.co/v2/inline.js"></script>
+<script src="app.js"></script>
+<script src="tracker.js"></script>
+</body></html>
