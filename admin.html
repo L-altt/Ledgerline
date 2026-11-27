@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Ledgerline operator dashboard</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body><div class="w">
+<div class="logo">Ledgerline operator</div>
+<div id="login" class="card"><h2>Sign in</h2>
+<label for="em">Email</label><input id="em" type="email" autocomplete="email">
+<button class="btn" id="send">Email me a sign-in link</button><p id="lm" class="sm" aria-live="polite"></p></div>
+<div id="app" hidden>
+<div class="card"><h2>Add shipment</h2>
+<div class="g2"><div><label for="r">Reference</label><input id="r" placeholder="LL-1042"></div><div><label for="c">Customer</label><input id="c"></div></div>
+<label for="d">What is in it?</label><input id="d">
+<div class="g2"><div><label for="m">Transport</label><select id="m"><option value="sea">Sea</option><option value="air">Air</option></select></div><div><label for="e">Expected arrival</label><input id="e" type="date"></div></div>
+<button class="btn" id="add">Add shipment</button><p id="am" class="err" aria-live="polite"></p></div>
+<div class="card"><h2>Shipments</h2><div id="list"></div></div>
+<button class="btn alt" id="out">Sign out</button>
+</div></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var ST=["Booked","Picked up","Departed origin","Arrived in Ghana","Customs cleared","Delivered"];
+var sb=(window.supabase&&SUPABASE_URL&&SUPABASE_ANON_KEY)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+if(!sb){$("lm").className="err";$("lm").textContent="Add your Supabase keys in config.js first."}
+function show(on){$("login").hidden=on;$("app").hidden=!on;if(on)load()}
+if(sb){sb.auth.getSession().then(function(r){show(!!r.data.session)});sb.auth.onAuthStateChange(function(_e,s){show(!!s)})}
+$("send").onclick=function(){
+  if(!sb)return;var email=$("em").value.trim();
+  if(!email){$("lm").textContent="Enter your email.";return}
+  sb.auth.signInWithOtp({email:email,options:{shouldCreateUser:false,emailRedirectTo:location.href.split("?")[0]}}).then(function(r){
+    $("lm").className=r.error?"err":"sm";$("lm").textContent=r.error?"Could not send. Is this email invited in Supabase?":"Check your email for the sign-in link."})
+};
+$("out").onclick=function(){sb.auth.signOut()};
+$("add").onclick=function(){
+  var ref=$("r").value.trim();if(!ref){$("am").textContent="Reference is required.";return}
+  sb.from("shipments").insert({ref:ref,customer:$("c").value.trim(),description:$("d").value.trim(),mode:$("m").value,eta:$("e").value||null}).then(function(r){
+    $("am").textContent=r.error?(r.error.code==="23505"?"That reference already exists.":"Could not save."):"";
+    if(!r.error){$("r").value=$("c").value=$("d").value="";load()}})
+};
+function load(){
+  sb.from("shipments").select("*").order("updated_at",{ascending:false}).then(function(r){
+    var b=$("list");if(r.error){b.textContent="Could not load shipments.";return}
+    if(!r.data.length){b.innerHTML='<p class="sm">No shipments yet.</p>';return}
+    b.innerHTML=r.data.map(function(x){var bars="";for(var k=0;k<6;k++)bars+='<i class="'+(k<=x.stage?"on":"")+'"></i>';
+      return '<div class="item"><strong>'+esc(x.ref)+'</strong> '+esc(x.customer)+'<div class="sm">'+esc(x.description)+', '+x.mode+'</div><div class="stages">'+bars+'</div><div>'+ST[x.stage]+'</div><div class="row2">'+
+      (x.stage<5?'<button class="btn sm" data-a="'+x.id+'" data-s="'+(x.stage+1)+'">Move to: '+ST[x.stage+1]+'</button>':'')+
+      (x.stage>0?'<button class="btn sm alt" data-a="'+x.id+'" data-s="'+(x.stage-1)+'">Step back</button>':'')+
+      '<button class="btn sm alt" data-l="'+esc(x.ref)+'">Copy tracking link</button><button class="btn sm alt" data-x="'+x.id+'">Delete</button></div></div>'}).join("");
+    b.querySelectorAll("[data-a]").forEach(function(e){e.onclick=function(){sb.from("shipments").update({stage:+e.dataset.s,updated_at:new Date().toISOString()}).eq("id",e.dataset.a).then(load)}});
+    b.querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){if(confirm("Delete this shipment?"))sb.from("shipments").delete().eq("id",e.dataset.x).then(load)}});
+    b.querySelectorAll("[data-l]").forEach(function(e){e.onclick=function(){
+      var u=location.href.replace(/admin\.html.*$/,"")+"?ref="+encodeURIComponent(e.dataset.l);
+      (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){e.textContent="Copied"},function(){prompt("Copy this link",u)})}});
+  });
+}
+</script></body></html>
